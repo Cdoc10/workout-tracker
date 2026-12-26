@@ -84,12 +84,16 @@
       border-radius: 8px;
       font-size: 0.85rem;
       font-weight: 600;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
     }
 
     button:hover {
       background: var(--surface-hover);
       border-color: #475569;
+    }
+
+    button:active {
+      transform: scale(0.97);
     }
 
     .btn-danger {
@@ -99,6 +103,102 @@
 
     .btn-danger:hover {
       background: rgba(239, 68, 68, 0.15);
+    }
+
+    .btn-accent {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-accent:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .pushup-card {
+      background: linear-gradient(135deg, #1e293b 0%, #172554 100%);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 20px;
+    }
+
+    .pushup-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .pushup-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .pushup-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .pushup-count-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .pushup-big-num {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .pushup-total-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .pushup-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pushup-btn {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--text);
+      padding: 10px 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+
+    .pushup-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pushup-custom-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pushup-custom-row input[type="number"] {
+      flex: 1;
+      min-width: 110px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 0.9rem;
     }
 
     .stats-grid {
@@ -408,6 +508,37 @@
       </div>
     </header>
 
+    <!-- Daily Push-Up Counter -->
+    <section class="pushup-card">
+      <div class="pushup-top">
+        <div>
+          <div class="pushup-title">Daily Push-Up Counter</div>
+          <div class="pushup-sub" id="pushupDateLabel">Today's count resets automatically each new day</div>
+        </div>
+        <div class="pushup-count-wrap">
+          <span class="pushup-big-num" id="pushupTodayCount">0</span>
+          <span class="pushup-total-label">today &bull; <strong id="pushupAllTimeCount">0</strong> all-time</span>
+        </div>
+      </div>
+
+      <div class="pushup-buttons">
+        <button type="button" class="pushup-btn" data-add="1">+1</button>
+        <button type="button" class="pushup-btn" data-add="5">+5</button>
+        <button type="button" class="pushup-btn" data-add="10">+10</button>
+        <button type="button" class="pushup-btn" data-add="15">+15</button>
+        <button type="button" class="pushup-btn" data-add="20">+20</button>
+        <button type="button" class="pushup-btn" data-add="25">+25</button>
+        <button type="button" class="pushup-btn" data-add="30">+30</button>
+      </div>
+
+      <div class="pushup-custom-row">
+        <input type="number" id="customPushupInput" min="1" placeholder="Custom amount..." />
+        <button type="button" id="addCustomPushupBtn" class="btn-accent">Add Custom</button>
+        <button type="button" id="undoPushupBtn">Undo Last</button>
+        <button type="button" id="resetTodayPushupBtn" class="btn-danger">Reset Today</button>
+      </div>
+    </section>
+
     <section class="stats-grid">
       <div class="stat-card">
         <div class="stat-label">Workouts Completed</div>
@@ -434,12 +565,11 @@
     <main class="days-list" id="daysList"></main>
 
     <div class="install-box">
-      <strong>Put this icon on your phone or desktop home screen:</strong> Open this page in your browser (Safari on iPhone/iPad, Chrome on Android or desktop). On iPhone/iPad, tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong>. On Android/Chrome, tap the <strong>menu (⋮)</strong> &rarr; <strong>Add to Home screen</strong> or <strong>Install app</strong>. <em>Note:</em> Some browsers only show "Add to Home Screen" when opened from a web address (like GitHub Pages or a local server) rather than a <code>file://</code> path.
+      <strong>Updating on GitHub Pages:</strong> Upload this file as <code>index.html</code> in your <code>workout-tracker</code> repository (replacing the old one) and tap <strong>Commit changes</strong>. Wait 1–2 minutes and refresh your app. Your existing checkmarks, logs, and notes stay saved automatically.
     </div>
   </div>
 
   <script>
-    // Generate crisp SVG app icon as data URL for Apple touch icon & manifest
     const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><rect x="16" y="16" width="160" height="160" rx="30" fill="#1e293b" stroke="#38bdf8" stroke-width="6"/><text x="96" y="88" font-family="Arial, sans-serif" font-size="44" font-weight="800" fill="#38bdf8" text-anchor="middle">30D</text><text x="96" y="132" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#22c55e" text-anchor="middle">ATHLETE</text></svg>`;
     const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
     document.getElementById("appleIconLink").href = iconUrl;
@@ -451,17 +581,111 @@
       display: "standalone",
       background_color: "#0f172a",
       theme_color: "#0f172a",
-      icons: [
-        { src: iconUrl, sizes: "192x192", type: "image/svg+xml" }
-      ]
+      icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
     };
     const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
     document.getElementById("manifestLink").href = URL.createObjectURL(manifestBlob);
 
     const STORAGE_KEY = "athlete_30day_tracker_v1";
 
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          checked: parsed.checked || {},
+          logs: parsed.logs || {},
+          notes: parsed.notes || {},
+          dayDone: parsed.dayDone || {},
+          pushups: parsed.pushups || { byDate: {}, history: [] }
+        };
+      } catch (e) {
+        return { checked: {}, logs: {}, notes: {}, dayDone: {}, pushups: { byDate: {}, history: [] } };
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function updatePushupUI() {
+      const todayKey = getTodayKey();
+      const byDate = state.pushups.byDate || {};
+      const todayCount = byDate[todayKey] || 0;
+      const allTime = Object.values(byDate).reduce((sum, n) => sum + (Number(n) || 0), 0);
+
+      document.getElementById("pushupTodayCount").textContent = todayCount;
+      document.getElementById("pushupAllTimeCount").textContent = allTime;
+      const now = new Date();
+      const label = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+      document.getElementById("pushupDateLabel").textContent = `Tracking for ${label}`;
+    }
+
+    function addPushups(amount) {
+      const val = parseInt(amount, 10);
+      if (!val || val <= 0) return;
+      const todayKey = getTodayKey();
+      if (!state.pushups.byDate) state.pushups.byDate = {};
+      if (!state.pushups.history) state.pushups.history = [];
+
+      state.pushups.byDate[todayKey] = (state.pushups.byDate[todayKey] || 0) + val;
+      state.pushups.history.push({ date: todayKey, amount: val });
+      saveState();
+      updatePushupUI();
+    }
+
+    document.querySelectorAll(".pushup-btn").forEach(btn => {
+      btn.onclick = () => addPushups(btn.getAttribute("data-add"));
+    });
+
+    document.getElementById("addCustomPushupBtn").onclick = () => {
+      const input = document.getElementById("customPushupInput");
+      const val = parseInt(input.value, 10);
+      if (val > 0) {
+        addPushups(val);
+        input.value = "";
+      }
+    };
+
+    document.getElementById("customPushupInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        document.getElementById("addCustomPushupBtn").click();
+      }
+    });
+
+    document.getElementById("undoPushupBtn").onclick = () => {
+      const history = state.pushups.history || [];
+      if (!history.length) return;
+      const last = history.pop();
+      const current = state.pushups.byDate[last.date] || 0;
+      state.pushups.byDate[last.date] = Math.max(0, current - last.amount);
+      saveState();
+      updatePushupUI();
+    };
+
+    document.getElementById("resetTodayPushupBtn").onclick = () => {
+      const todayKey = getTodayKey();
+      if (!state.pushups.byDate[todayKey]) return;
+      if (confirm("Reset today's push-up count to 0?")) {
+        state.pushups.byDate[todayKey] = 0;
+        state.pushups.history = (state.pushups.history || []).filter(item => item.date !== todayKey);
+        saveState();
+        updatePushupUI();
+      }
+    };
+
     function buildWorkouts() {
-      const startDate = new Date(2026, 11, 28); // Mon Dec 28, 2026
+      const startDate = new Date(2026, 11, 28);
       const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
       const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -580,22 +804,8 @@
     }
 
     const workouts = buildWorkouts();
-    let state = loadState();
     let activeWeek = 1;
     let openDays = new Set(["day-1"]);
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : { checked: {}, logs: {}, notes: {}, dayDone: {} };
-      } catch (e) {
-        return { checked: {}, logs: {}, notes: {}, dayDone: {} };
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
 
     function renderTabs() {
       const tabsEl = document.getElementById("weekTabs");
@@ -811,14 +1021,16 @@
     };
 
     document.getElementById("resetBtn").onclick = () => {
-      if (confirm("Reset all checkmarks, logs, and notes? This cannot be undone.")) {
-        state = { checked: {}, logs: {}, notes: {}, dayDone: {} };
+      if (confirm("Reset all checkmarks, logs, notes, and push-up history? This cannot be undone.")) {
+        state = { checked: {}, logs: {}, notes: {}, dayDone: {}, pushups: { byDate: {}, history: [] } };
         saveState();
+        updatePushupUI();
         updateStats();
         renderDays();
       }
     };
 
+    updatePushupUI();
     renderTabs();
     updateStats();
     renderDays();
