@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="30-Day Tracker" />
+  <title>30-Day Athlete Workout Tracker</title>
+  <link id="manifestLink" rel="manifest" />
+  <link id="appleIconLink" rel="apple-touch-icon" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 64px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+      border-color: #475569;
+    }
+
+    .btn-danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: #0b1120;
+      border-radius: 999px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      white-space: nowrap;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .days-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .day-card.completed {
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    .day-card.rest-day {
+      opacity: 0.85;
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .day-header:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .day-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .day-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .day-badge.rest {
+      background: rgba(100, 116, 139, 0.2);
+      color: #cbd5e1;
+    }
+
+    .day-badge.done {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .day-name {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .day-date {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .day-check-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .day-status-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    input[type="checkbox"].big-check {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .day-body {
+      border-top: 1px solid var(--border);
+      padding: 14px 16px 16px;
+      display: none;
+    }
+
+    .day-card.open .day-body {
+      display: block;
+    }
+
+    .phase-note {
+      font-size: 0.82rem;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exercise-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: start;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .exercise-row.checked {
+      background: rgba(34, 197, 94, 0.08);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .exercise-row.checked .ex-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .ex-check {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .ex-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .ex-sets {
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .ex-tip {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ex-log {
+      width: 130px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.78rem;
+      padding: 6px 8px;
+    }
+
+    .ex-log::placeholder {
+      color: #64748b;
+    }
+
+    .notes-area {
+      margin-top: 12px;
+    }
+
+    .notes-area label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .notes-area textarea {
+      width: 100%;
+      min-height: 54px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      resize: vertical;
+    }
+
+    .install-box {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .install-box strong {
+      color: var(--text);
+    }
+
+    @media (max-width: 600px) {
+      .exercise-row {
+        grid-template-columns: auto 1fr;
+      }
+      .ex-log {
+        grid-column: 2;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>30-Day Athlete Workout Tracker</h1>
+        <div class="subtitle">Dec 28, 2026 – Jan 26, 2027 &bull; Upper Body + Cross Country Base + Basketball Bounce &bull; Sundays Off</div>
+      </div>
+      <div class="header-actions">
+        <button id="expandAllBtn" type="button">Expand Week</button>
+        <button id="exportBtn" type="button">Export Backup</button>
+        <button id="resetBtn" type="button" class="btn-danger">Reset Progress</button>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Workouts Completed</div>
+        <div class="stat-value" id="daysDoneStat">0 / 26</div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="overallProgress"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Exercises Checked</div>
+        <div class="stat-value" id="exDoneStat">0 / 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Current Streak</div>
+        <div class="stat-value" id="streakStat">0 days</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Schedule</div>
+        <div class="stat-value" style="font-size:1.1rem; margin-top:8px;">Mon–Sat Training</div>
+        <div class="subtitle">Sundays = Full Rest</div>
+      </div>
+    </section>
+
+    <nav class="tabs" id="weekTabs"></nav>
+
+    <main class="days-list" id="daysList"></main>
+
+    <div class="install-box">
+      <strong>Put this icon on your phone or desktop home screen:</strong> Open this page in your browser (Safari on iPhone/iPad, Chrome on Android or desktop). On iPhone/iPad, tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong>. On Android/Chrome, tap the <strong>menu (⋮)</strong> &rarr; <strong>Add to Home screen</strong> or <strong>Install app</strong>. <em>Note:</em> Some browsers only show "Add to Home Screen" when opened from a web address (like GitHub Pages or a local server) rather than a <code>file://</code> path.
+    </div>
+  </div>
+
+  <script>
+    // Generate crisp SVG app icon as data URL for Apple touch icon & manifest
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><rect x="16" y="16" width="160" height="160" rx="30" fill="#1e293b" stroke="#38bdf8" stroke-width="6"/><text x="96" y="88" font-family="Arial, sans-serif" font-size="44" font-weight="800" fill="#38bdf8" text-anchor="middle">30D</text><text x="96" y="132" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#22c55e" text-anchor="middle">ATHLETE</text></svg>`;
+    const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+    document.getElementById("appleIconLink").href = iconUrl;
+
+    const manifestObj = {
+      name: "30-Day Athlete Workout Tracker",
+      short_name: "30-Day Tracker",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#0f172a",
+      theme_color: "#0f172a",
+      icons: [
+        { src: iconUrl, sizes: "192x192", type: "image/svg+xml" }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+    document.getElementById("manifestLink").href = URL.createObjectURL(manifestBlob);
+
+    const STORAGE_KEY = "athlete_30day_tracker_v1";
+
+    function buildWorkouts() {
+      const startDate = new Date(2026, 11, 28); // Mon Dec 28, 2026
+      const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+      const templates = {
+        1: {
+          title: "Upper Push + Vertical Power",
+          badge: "Push + Power",
+          exercises: (wk) => {
+            const mainSets = (wk === 2 || wk === 3) ? "4" : "3";
+            return [
+              { name: "Box Jumps or Tuck Jumps", sets: "3 × 3–4 reps", tip: "Do first while fresh; land soft, full 90s rest" },
+              { name: "Bench Press or Dumbbell Floor Press", sets: `${mainSets} × 6–10 reps`, tip: "Controlled lower, strong drive up (1–2 reps in reserve)" },
+              { name: "Seated/Standing Overhead Press", sets: "3 × 8–10 reps", tip: "Dumbbells or barbell; brace core" },
+              { name: "Dips or Close-Grip Push-Ups", sets: "3 × 8–12 reps", tip: "Elevate feet or add weight if too easy" },
+              { name: "Dumbbell Lateral Raises", sets: "3 × 12–15 reps", tip: "Slight elbow bend, no swinging" },
+              { name: "Overhead Triceps Extensions", sets: "3 × 10–12 reps", tip: "Dumbbell or resistance band" }
+            ];
+          }
+        },
+        2: {
+          title: "Upper Pull + Single-Leg Strength",
+          badge: "Pull + Legs",
+          exercises: (wk) => {
+            const mainSets = (wk === 2 || wk === 3) ? "4" : "3";
+            const singleSets = (wk === 4) ? "2" : "2–3";
+            return [
+              { name: "Pull-Ups (or Band-Assisted Pull-Ups)", sets: `${mainSets} × 6–10 reps`, tip: "Full stretch at bottom, chin over bar" },
+              { name: "Chest-Supported or Bent-Over Rows", sets: `${mainSets} × 8–12 reps`, tip: "Pause briefly at the top squeeze" },
+              { name: "Rear Delt Flyes", sets: "3 × 12–15 reps", tip: "Light dumbbells or band pull-aparts" },
+              { name: "Biceps Curls (Alternating or Hammer)", sets: "3 × 10–12 reps", tip: "Keep elbows pinned to your sides" },
+              { name: "Single-Leg Romanian Deadlift (RDL)", sets: `${singleSets} × 5–6 / leg`, tip: "Controlled hinge; stop before heavy soreness" },
+              { name: "Rear-Foot Elevated Split Squat", sets: "2 × 5–6 / leg", tip: "Bodyweight or light dumbbells for knee stability" }
+            ];
+          }
+        },
+        3: {
+          title: "Easy Base Run + Basketball Skills",
+          badge: "Run + Skills",
+          exercises: () => [
+            { name: "Easy Aerobic Run", sets: "20–35 minutes", tip: "Conversational pace to keep cross country base" },
+            { name: "Form Shooting & Free Throws", sets: "15 minutes", tip: "Low fatigue, crisp mechanics" },
+            { name: "Ball Handling Drills", sets: "10–15 minutes", tip: "Stationary and light on-the-move reps" }
+          ]
+        },
+        4: {
+          title: "Upper Hypertrophy + Sprint/Jump Pop",
+          badge: "Hypertrophy + Pop",
+          exercises: () => [
+            { name: "Broad Jumps or Ankle Pogos", sets: "3 × 3–4 (or 3 × 10 pogos)", tip: "Quick, bouncy ground contact; 90s rest" },
+            { name: "Incline Dumbbell Press", sets: "3 × 10–12 reps", tip: "30° bench angle for upper chest" },
+            { name: "Dumbbell Chest Flyes (or Push-Ups)", sets: "3 × 12–15 reps", tip: "Focus on slow lowering" },
+            { name: "One-Arm Dumbbell Rows", sets: "3 × 10–12 / arm", tip: "Pull elbow toward your hip" },
+            { name: "Dumbbell Shrugs or Upright Rows", sets: "3 × 12–15 reps", tip: "Pause 1 second at the top" },
+            { name: "Superset: Curls + Triceps Pushdowns/Kickbacks", sets: "3 × 12–15 each", tip: "Minimal rest between the two moves" }
+          ]
+        },
+        5: {
+          title: "Basketball Play / Hard Conditioning",
+          badge: "Court / Speed",
+          exercises: () => [
+            { name: "Option A: Pickup Games & Court Agility", sets: "45–60 minutes", tip: "Stop before legs feel completely wrecked" },
+            { name: "Option B: Strides Conditioning", sets: "10m warm-up + 6–8 × 30s fast", tip: "85–90% effort, 90s walk/jog recovery + 5m cooldown" }
+          ]
+        },
+        6: {
+          title: "Easy Run or Core & Mobility",
+          badge: "Core + Mobility",
+          exercises: () => [
+            { name: "Optional Easy Recovery Jog", sets: "15–25 minutes", tip: "Super light aerobic reset" },
+            { name: "Core Circuit: Plank", sets: "2–3 × 45 sec", tip: "Keep hips level and glutes squeezed" },
+            { name: "Core Circuit: Dead Bugs", sets: "2–3 × 8 / side", tip: "Press lower back gently into the floor" },
+            { name: "Core Circuit: Side Plank", sets: "2–3 × 30 sec / side", tip: "Control breathing" },
+            { name: "Mobility Flow", sets: "10 minutes", tip: "World's greatest stretch, thoracic rotations, hip flexors" }
+          ]
+        },
+        0: {
+          title: "Full Rest Day",
+          badge: "Rest",
+          isRest: true,
+          exercises: () => [
+            { name: "Full Recovery", sets: "All Day", tip: "No lifting or hard running—let muscles grow and legs reset for Monday." }
+          ]
+        }
+      };
+
+      const phaseNotes = {
+        1: "Week 1 (Baseline): Pick weights leaving 1–2 good reps in the tank. Keep legs snappy.",
+        2: "Week 2 (Volume Step-Up): 4th set added to main Push/Pull lifts. Nudge reps up where form stays crisp.",
+        3: "Week 3 (Peak Effort): Maintain 4 sets on main upper lifts; add small weight (+2.5–5 lb) when hitting top reps.",
+        4: "Week 4 & Finish (Sharpness): Stay crisp on upper body and trim lower-body sets to 2 if legs feel heavy."
+      };
+
+      const days = [];
+      for (let i = 0; i < 30; i++) {
+        const d = new Date(startDate);
+        d.setDate(startDate.getDate() + i);
+        const dow = d.getDay();
+        const week = Math.floor(i / 7) + 1;
+        const displayWeek = week > 4 ? 4 : week;
+        const tpl = templates[dow];
+        const dateLabel = `${dayNames[dow]}, ${monthNames[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+        days.push({
+          id: `day-${i + 1}`,
+          dayNum: i + 1,
+          week: displayWeek,
+          dow,
+          dateLabel,
+          title: tpl.title,
+          badge: tpl.badge,
+          isRest: !!tpl.isRest,
+          phaseNote: tpl.isRest ? "" : phaseNotes[displayWeek],
+          exercises: tpl.exercises(displayWeek)
+        });
+      }
+      return days;
+    }
+
+    const workouts = buildWorkouts();
+    let state = loadState();
+    let activeWeek = 1;
+    let openDays = new Set(["day-1"]);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { checked: {}, logs: {}, notes: {}, dayDone: {} };
+      } catch (e) {
+        return { checked: {}, logs: {}, notes: {}, dayDone: {} };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("weekTabs");
+      tabsEl.innerHTML = "";
+      const labels = [
+        { id: 1, text: "Week 1 (Days 1–7)" },
+        { id: 2, text: "Week 2 (Days 8–14)" },
+        { id: 3, text: "Week 3 (Days 15–21)" },
+        { id: 4, text: "Week 4 & Finish (Days 22–30)" },
+        { id: "all", text: "All 30 Days" }
+      ];
+      labels.forEach(t => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab" + (activeWeek === t.id ? " active" : "");
+        btn.textContent = t.text;
+        btn.onclick = () => {
+          activeWeek = t.id;
+          renderTabs();
+          renderDays();
+        };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function isDayComplete(day) {
+      if (day.isRest) return false;
+      if (state.dayDone[day.id]) return true;
+      return day.exercises.every((_, idx) => !!state.checked[`${day.id}-ex-${idx}`]);
+    }
+
+    function updateStats() {
+      const trainingDays = workouts.filter(d => !d.isRest);
+      const doneDays = trainingDays.filter(d => isDayComplete(d)).length;
+      const totalEx = trainingDays.reduce((acc, d) => acc + d.exercises.length, 0);
+      let checkedEx = 0;
+      trainingDays.forEach(d => {
+        d.exercises.forEach((_, idx) => {
+          if (state.checked[`${d.id}-ex-${idx}`]) checkedEx++;
+        });
+      });
+
+      let streak = 0;
+      let maxStreak = 0;
+      trainingDays.forEach(d => {
+        if (isDayComplete(d)) {
+          streak++;
+          if (streak > maxStreak) maxStreak = streak;
+        } else {
+          streak = 0;
+        }
+      });
+
+      document.getElementById("daysDoneStat").textContent = `${doneDays} / ${trainingDays.length}`;
+      document.getElementById("exDoneStat").textContent = `${checkedEx} / ${totalEx}`;
+      document.getElementById("streakStat").textContent = `${maxStreak} ${maxStreak === 1 ? "day" : "days"}`;
+      const pct = trainingDays.length ? Math.round((doneDays / trainingDays.length) * 100) : 0;
+      document.getElementById("overallProgress").style.width = `${pct}%`;
+    }
+
+    function renderDays() {
+      const listEl = document.getElementById("daysList");
+      listEl.innerHTML = "";
+      const filtered = activeWeek === "all" ? workouts : workouts.filter(d => d.week === activeWeek);
+
+      filtered.forEach(day => {
+        const done = isDayComplete(day);
+        const card = document.createElement("div");
+        card.className = "day-card" +
+          (done ? " completed" : "") +
+          (day.isRest ? " rest-day" : "") +
+          (openDays.has(day.id) ? " open" : "");
+
+        const header = document.createElement("div");
+        header.className = "day-header";
+        header.onclick = (e) => {
+          if (e.target.tagName === "INPUT") return;
+          if (openDays.has(day.id)) openDays.delete(day.id);
+          else openDays.add(day.id);
+          card.classList.toggle("open");
+        };
+
+        const doneCount = day.exercises.filter((_, idx) => !!state.checked[`${day.id}-ex-${idx}`]).length;
+
+        header.innerHTML = `
+          <div class="day-title-wrap">
+            <span class="day-badge ${day.isRest ? "rest" : (done ? "done" : "")}">Day ${day.dayNum}</span>
+            <div>
+              <div class="day-name">${day.title}</div>
+              <div class="day-date">${day.dateLabel}</div>
+            </div>
+          </div>
+          <div class="day-check-wrap">
+            <span class="day-status-text">${day.isRest ? "Recovery" : `${doneCount}/${day.exercises.length} done`}</span>
+            ${day.isRest ? "" : `<input type="checkbox" class="big-check" title="Mark entire day complete" ${done ? "checked" : ""} />`}
+          </div>
+        `;
+
+        if (!day.isRest) {
+          const dayCheckbox = header.querySelector(".big-check");
+          dayCheckbox.onchange = (e) => {
+            const val = e.target.checked;
+            state.dayDone[day.id] = val;
+            day.exercises.forEach((_, idx) => {
+              state.checked[`${day.id}-ex-${idx}`] = val;
+            });
+            saveState();
+            updateStats();
+            renderDays();
+          };
+        }
+
+        const body = document.createElement("div");
+        body.className = "day-body";
+
+        if (day.phaseNote) {
+          const noteDiv = document.createElement("div");
+          noteDiv.className = "phase-note";
+          noteDiv.textContent = day.phaseNote;
+          body.appendChild(noteDiv);
+        }
+
+        const exList = document.createElement("div");
+        exList.className = "exercise-list";
+
+        day.exercises.forEach((ex, idx) => {
+          const key = `${day.id}-ex-${idx}`;
+          const isChecked = !!state.checked[key];
+          const row = document.createElement("div");
+          row.className = "exercise-row" + (isChecked ? " checked" : "");
+
+          const chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.className = "ex-check";
+          chk.checked = isChecked;
+          chk.onchange = (e) => {
+            state.checked[key] = e.target.checked;
+            if (!e.target.checked) state.dayDone[day.id] = false;
+            saveState();
+            updateStats();
+            renderDays();
+          };
+
+          const info = document.createElement("div");
+          info.innerHTML = `
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-sets">${ex.sets}</div>
+            <div class="ex-tip">${ex.tip}</div>
+          `;
+
+          row.appendChild(chk);
+          row.appendChild(info);
+
+          if (!day.isRest) {
+            const logInput = document.createElement("input");
+            logInput.type = "text";
+            logInput.className = "ex-log";
+            logInput.placeholder = "Weight / reps log";
+            logInput.value = state.logs[key] || "";
+            logInput.oninput = (e) => {
+              state.logs[key] = e.target.value;
+              saveState();
+            };
+            row.appendChild(logInput);
+          }
+
+          exList.appendChild(row);
+        });
+
+        body.appendChild(exList);
+
+        if (!day.isRest) {
+          const notesWrap = document.createElement("div");
+          notesWrap.className = "notes-area";
+          const lbl = document.createElement("label");
+          lbl.textContent = "Session Notes (energy, soreness, run pace, jump pop)";
+          const ta = document.createElement("textarea");
+          ta.placeholder = "How did today feel?";
+          ta.value = state.notes[day.id] || "";
+          ta.oninput = (e) => {
+            state.notes[day.id] = e.target.value;
+            saveState();
+          };
+          notesWrap.appendChild(lbl);
+          notesWrap.appendChild(ta);
+          body.appendChild(notesWrap);
+        }
+
+        card.appendChild(header);
+        card.appendChild(body);
+        listEl.appendChild(card);
+      });
+    }
+
+    document.getElementById("expandAllBtn").onclick = () => {
+      const filtered = activeWeek === "all" ? workouts : workouts.filter(d => d.week === activeWeek);
+      const allOpen = filtered.every(d => openDays.has(d.id));
+      filtered.forEach(d => {
+        if (allOpen) openDays.delete(d.id);
+        else openDays.add(d.id);
+      });
+      renderDays();
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "30-day-athlete-workout-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      if (confirm("Reset all checkmarks, logs, and notes? This cannot be undone.")) {
+        state = { checked: {}, logs: {}, notes: {}, dayDone: {} };
+        saveState();
+        updateStats();
+        renderDays();
+      }
+    };
+
+    renderTabs();
+    updateStats();
+    renderDays();
+  </script>
+</body>
+</html>
