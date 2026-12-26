@@ -24,6 +24,8 @@
       --green-soft: rgba(34, 197, 94, 0.15);
       --amber: #f59e0b;
       --amber-soft: rgba(245, 158, 11, 0.15);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
     }
 
     * {
@@ -115,15 +117,31 @@
       background: rgba(56, 189, 248, 0.25);
     }
 
-    .pushup-card {
+    .btn-purple {
+      background: var(--purple-soft);
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+
+    .btn-purple:hover {
+      background: rgba(167, 139, 250, 0.25);
+    }
+
+    .counter-card {
       background: linear-gradient(135deg, #1e293b 0%, #172554 100%);
       border: 1px solid rgba(56, 189, 248, 0.4);
       border-radius: 16px;
       padding: 18px 16px;
+      margin-bottom: 16px;
+    }
+
+    .counter-card.situps {
+      background: linear-gradient(135deg, #1e293b 0%, #2e1065 100%);
+      border-color: rgba(167, 139, 250, 0.45);
       margin-bottom: 20px;
     }
 
-    .pushup-top {
+    .counter-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -132,35 +150,39 @@
       margin-bottom: 12px;
     }
 
-    .pushup-title {
+    .counter-title {
       font-size: 1.05rem;
       font-weight: 700;
     }
 
-    .pushup-sub {
+    .counter-sub {
       font-size: 0.8rem;
       color: var(--muted);
     }
 
-    .pushup-count-wrap {
+    .counter-count-wrap {
       display: flex;
       align-items: baseline;
       gap: 10px;
       flex-wrap: wrap;
     }
 
-    .pushup-big-num {
+    .counter-big-num {
       font-size: 2.1rem;
       font-weight: 800;
       color: var(--accent);
       line-height: 1;
     }
 
-    .pushup-big-num.goal-met {
-      color: var(--green);
+    .counter-card.situps .counter-big-num {
+      color: var(--purple);
     }
 
-    .pushup-total-label {
+    .counter-big-num.goal-met {
+      color: var(--green) !important;
+    }
+
+    .counter-total-label {
       font-size: 0.82rem;
       color: var(--muted);
     }
@@ -200,14 +222,18 @@
       transition: width 0.25s ease;
     }
 
-    .pushup-buttons {
+    .counter-card.situps .goal-bar-fill {
+      background: linear-gradient(90deg, var(--purple), var(--green));
+    }
+
+    .quick-buttons {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
       gap: 8px;
       margin-bottom: 12px;
     }
 
-    .pushup-btn {
+    .quick-btn {
       background: rgba(15, 23, 42, 0.7);
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: var(--text);
@@ -217,13 +243,23 @@
       border-radius: 10px;
     }
 
-    .pushup-btn:hover {
+    .quick-btn:hover {
       background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent);
     }
 
-    .pushup-controls-row {
+    .counter-card.situps .quick-btn {
+      border-color: rgba(167, 139, 250, 0.35);
+    }
+
+    .counter-card.situps .quick-btn:hover {
+      background: var(--purple-soft);
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+
+    .controls-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
@@ -554,16 +590,16 @@
     </header>
 
     <!-- Daily Push-Up Counter & Goal -->
-    <section class="pushup-card">
-      <div class="pushup-top">
+    <section class="counter-card">
+      <div class="counter-top">
         <div>
-          <div class="pushup-title">Daily Push-Up Counter &amp; Goal</div>
-          <div class="pushup-sub" id="pushupDateLabel">Today's count resets automatically each new day</div>
+          <div class="counter-title">Daily Push-Up Counter &amp; Goal</div>
+          <div class="counter-sub" id="pushupDateLabel">Today's count resets automatically each new day</div>
         </div>
-        <div class="pushup-count-wrap">
-          <span class="pushup-big-num" id="pushupTodayCount">0</span>
-          <span class="pushup-total-label">/ <strong id="pushupGoalDisplay">100</strong> goal &bull; <strong id="pushupAllTimeCount">0</strong> all-time</span>
-          <span class="goal-pill" id="goalStatusPill">100 left</span>
+        <div class="counter-count-wrap">
+          <span class="counter-big-num" id="pushupTodayCount">0</span>
+          <span class="counter-total-label">/ <strong id="pushupGoalDisplay">100</strong> goal &bull; <strong id="pushupAllTimeCount">0</strong> all-time</span>
+          <span class="goal-pill" id="pushupGoalPill">100 left</span>
         </div>
       </div>
 
@@ -571,17 +607,17 @@
         <div class="goal-bar-fill" id="pushupGoalBar"></div>
       </div>
 
-      <div class="pushup-buttons">
-        <button type="button" class="pushup-btn" data-add="1">+1</button>
-        <button type="button" class="pushup-btn" data-add="5">+5</button>
-        <button type="button" class="pushup-btn" data-add="10">+10</button>
-        <button type="button" class="pushup-btn" data-add="15">+15</button>
-        <button type="button" class="pushup-btn" data-add="20">+20</button>
-        <button type="button" class="pushup-btn" data-add="25">+25</button>
-        <button type="button" class="pushup-btn" data-add="30">+30</button>
+      <div class="quick-buttons">
+        <button type="button" class="quick-btn" data-type="pushups" data-add="1">+1</button>
+        <button type="button" class="quick-btn" data-type="pushups" data-add="5">+5</button>
+        <button type="button" class="quick-btn" data-type="pushups" data-add="10">+10</button>
+        <button type="button" class="quick-btn" data-type="pushups" data-add="15">+15</button>
+        <button type="button" class="quick-btn" data-type="pushups" data-add="20">+20</button>
+        <button type="button" class="quick-btn" data-type="pushups" data-add="25">+25</button>
+        <button type="button" class="quick-btn" data-type="pushups" data-add="30">+30</button>
       </div>
 
-      <div class="pushup-controls-row">
+      <div class="controls-row">
         <div class="control-group">
           <input type="number" id="customPushupInput" min="1" placeholder="Custom reps..." />
           <button type="button" id="addCustomPushupBtn" class="btn-accent">Add</button>
@@ -589,8 +625,50 @@
           <button type="button" id="resetTodayPushupBtn" class="btn-danger">Reset Today</button>
         </div>
         <div class="control-group">
-          <input type="number" id="goalInput" min="1" placeholder="Daily goal (e.g. 100)" />
-          <button type="button" id="setGoalBtn">Set Goal</button>
+          <input type="number" id="pushupGoalInput" min="1" placeholder="Daily goal (100)" />
+          <button type="button" id="setPushupGoalBtn">Set Goal</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daily Sit-Up Counter & Goal -->
+    <section class="counter-card situps">
+      <div class="counter-top">
+        <div>
+          <div class="counter-title">Daily Sit-Up Counter &amp; Goal</div>
+          <div class="counter-sub" id="situpDateLabel">Today's count resets automatically each new day</div>
+        </div>
+        <div class="counter-count-wrap">
+          <span class="counter-big-num" id="situpTodayCount">0</span>
+          <span class="counter-total-label">/ <strong id="situpGoalDisplay">100</strong> goal &bull; <strong id="situpAllTimeCount">0</strong> all-time</span>
+          <span class="goal-pill" id="situpGoalPill">100 left</span>
+        </div>
+      </div>
+
+      <div class="goal-bar-wrap">
+        <div class="goal-bar-fill" id="situpGoalBar"></div>
+      </div>
+
+      <div class="quick-buttons">
+        <button type="button" class="quick-btn" data-type="situps" data-add="1">+1</button>
+        <button type="button" class="quick-btn" data-type="situps" data-add="5">+5</button>
+        <button type="button" class="quick-btn" data-type="situps" data-add="10">+10</button>
+        <button type="button" class="quick-btn" data-type="situps" data-add="15">+15</button>
+        <button type="button" class="quick-btn" data-type="situps" data-add="20">+20</button>
+        <button type="button" class="quick-btn" data-type="situps" data-add="25">+25</button>
+        <button type="button" class="quick-btn" data-type="situps" data-add="30">+30</button>
+      </div>
+
+      <div class="controls-row">
+        <div class="control-group">
+          <input type="number" id="customSitupInput" min="1" placeholder="Custom reps..." />
+          <button type="button" id="addCustomSitupBtn" class="btn-purple">Add</button>
+          <button type="button" id="undoSitupBtn">Undo</button>
+          <button type="button" id="resetTodaySitupBtn" class="btn-danger">Reset Today</button>
+        </div>
+        <div class="control-group">
+          <input type="number" id="situpGoalInput" min="1" placeholder="Daily goal (100)" />
+          <button type="button" id="setSitupGoalBtn">Set Goal</button>
         </div>
       </div>
     </section>
@@ -621,7 +699,7 @@
     <main class="days-list" id="daysList"></main>
 
     <div class="install-box">
-      <strong>Updating on GitHub Pages:</strong> Upload this file as <code>index.html</code> in your <code>workout-tracker</code> repository (replacing the old one) and tap <strong>Commit changes</strong>. Wait 1–2 minutes and refresh your app. Your existing checkmarks, logs, notes, and push-up history stay saved automatically.
+      <strong>Updating on GitHub Pages:</strong> Upload this file as <code>index.html</code> in your <code>workout-tracker</code> repository (replacing the old one) and tap <strong>Commit changes</strong>. Wait 1–2 minutes and refresh your app. Your existing checkmarks, logs, notes, push-ups, and sit-ups stay saved automatically.
     </div>
   </div>
 
@@ -653,21 +731,26 @@
       return `${y}-${m}-${d}`;
     }
 
+    function normalizeCounter(obj) {
+      const c = obj || {};
+      return {
+        byDate: c.byDate || {},
+        history: c.history || [],
+        goal: Number(c.goal) > 0 ? Number(c.goal) : DEFAULT_GOAL
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
-        const pushups = parsed.pushups || { byDate: {}, history: [], goal: DEFAULT_GOAL };
         return {
           checked: parsed.checked || {},
           logs: parsed.logs || {},
           notes: parsed.notes || {},
           dayDone: parsed.dayDone || {},
-          pushups: {
-            byDate: pushups.byDate || {},
-            history: pushups.history || [],
-            goal: Number(pushups.goal) > 0 ? Number(pushups.goal) : DEFAULT_GOAL
-          }
+          pushups: normalizeCounter(parsed.pushups),
+          situps: normalizeCounter(parsed.situps)
         };
       } catch (e) {
         return {
@@ -675,7 +758,8 @@
           logs: {},
           notes: {},
           dayDone: {},
-          pushups: { byDate: {}, history: [], goal: DEFAULT_GOAL }
+          pushups: normalizeCounter(),
+          situps: normalizeCounter()
         };
       }
     }
@@ -686,21 +770,23 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function updatePushupUI() {
+    function updateCounterUI(type) {
+      const isPushup = type === "pushups";
+      const prefix = isPushup ? "pushup" : "situp";
+      const data = state[type];
       const todayKey = getTodayKey();
-      const byDate = state.pushups.byDate || {};
-      const todayCount = Number(byDate[todayKey]) || 0;
-      const goal = Number(state.pushups.goal) > 0 ? Number(state.pushups.goal) : DEFAULT_GOAL;
-      const allTime = Object.values(byDate).reduce((sum, n) => sum + (Number(n) || 0), 0);
+      const todayCount = Number(data.byDate[todayKey]) || 0;
+      const goal = Number(data.goal) > 0 ? Number(data.goal) : DEFAULT_GOAL;
+      const allTime = Object.values(data.byDate).reduce((sum, n) => sum + (Number(n) || 0), 0);
 
-      const bigNumEl = document.getElementById("pushupTodayCount");
-      const pillEl = document.getElementById("goalStatusPill");
-      const barEl = document.getElementById("pushupGoalBar");
+      const bigNumEl = document.getElementById(`${prefix}TodayCount`);
+      const pillEl = document.getElementById(`${prefix}GoalPill`);
+      const barEl = document.getElementById(`${prefix}GoalBar`);
 
       bigNumEl.textContent = todayCount;
-      document.getElementById("pushupGoalDisplay").textContent = goal;
-      document.getElementById("pushupAllTimeCount").textContent = allTime;
-      document.getElementById("goalInput").placeholder = `Daily goal (currently ${goal})`;
+      document.getElementById(`${prefix}GoalDisplay`).textContent = goal;
+      document.getElementById(`${prefix}AllTimeCount`).textContent = allTime;
+      document.getElementById(`${prefix}GoalInput`).placeholder = `Daily goal (currently ${goal})`;
 
       const pct = Math.min(100, Math.round((todayCount / goal) * 100));
       barEl.style.width = `${pct}%`;
@@ -717,71 +803,79 @@
 
       const now = new Date();
       const label = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-      document.getElementById("pushupDateLabel").textContent = `Tracking for ${label} • Daily goal: ${goal}`;
+      document.getElementById(`${prefix}DateLabel`).textContent = `Tracking for ${label} • Daily goal: ${goal}`;
     }
 
-    function addPushups(amount) {
+    function addReps(type, amount) {
       const val = parseInt(amount, 10);
       if (!val || val <= 0) return;
       const todayKey = getTodayKey();
-      state.pushups.byDate[todayKey] = (Number(state.pushups.byDate[todayKey]) || 0) + val;
-      state.pushups.history.push({ date: todayKey, amount: val });
+      state[type].byDate[todayKey] = (Number(state[type].byDate[todayKey]) || 0) + val;
+      state[type].history.push({ date: todayKey, amount: val });
       saveState();
-      updatePushupUI();
+      updateCounterUI(type);
     }
 
-    document.querySelectorAll(".pushup-btn").forEach(btn => {
-      btn.onclick = () => addPushups(btn.getAttribute("data-add"));
+    document.querySelectorAll(".quick-btn").forEach(btn => {
+      btn.onclick = () => addReps(btn.getAttribute("data-type"), btn.getAttribute("data-add"));
     });
 
-    document.getElementById("addCustomPushupBtn").onclick = () => {
-      const input = document.getElementById("customPushupInput");
-      const val = parseInt(input.value, 10);
-      if (val > 0) {
-        addPushups(val);
-        input.value = "";
-      }
-    };
+    function wireCounterControls(type, prefix, label) {
+      const customInput = document.getElementById(`custom${label}Input`);
+      const addCustomBtn = document.getElementById(`addCustom${label}Btn`);
+      const undoBtn = document.getElementById(`undo${label}Btn`);
+      const resetTodayBtn = document.getElementById(`resetToday${label}Btn`);
+      const goalInput = document.getElementById(`${prefix}GoalInput`);
+      const setGoalBtn = document.getElementById(`set${label}GoalBtn`);
 
-    document.getElementById("customPushupInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") document.getElementById("addCustomPushupBtn").click();
-    });
+      addCustomBtn.onclick = () => {
+        const val = parseInt(customInput.value, 10);
+        if (val > 0) {
+          addReps(type, val);
+          customInput.value = "";
+        }
+      };
+      customInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") addCustomBtn.click();
+      });
 
-    document.getElementById("setGoalBtn").onclick = () => {
-      const input = document.getElementById("goalInput");
-      const val = parseInt(input.value, 10);
-      if (val > 0) {
-        state.pushups.goal = val;
-        input.value = "";
+      undoBtn.onclick = () => {
+        const history = state[type].history;
+        if (!history.length) return;
+        const last = history.pop();
+        const current = Number(state[type].byDate[last.date]) || 0;
+        state[type].byDate[last.date] = Math.max(0, current - last.amount);
         saveState();
-        updatePushupUI();
-      }
-    };
+        updateCounterUI(type);
+      };
 
-    document.getElementById("goalInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") document.getElementById("setGoalBtn").click();
-    });
+      resetTodayBtn.onclick = () => {
+        const todayKey = getTodayKey();
+        if (!state[type].byDate[todayKey]) return;
+        if (confirm(`Reset today's ${type.slice(0, -1)} count to 0?`)) {
+          state[type].byDate[todayKey] = 0;
+          state[type].history = state[type].history.filter(item => item.date !== todayKey);
+          saveState();
+          updateCounterUI(type);
+        }
+      };
 
-    document.getElementById("undoPushupBtn").onclick = () => {
-      const history = state.pushups.history || [];
-      if (!history.length) return;
-      const last = history.pop();
-      const current = Number(state.pushups.byDate[last.date]) || 0;
-      state.pushups.byDate[last.date] = Math.max(0, current - last.amount);
-      saveState();
-      updatePushupUI();
-    };
+      setGoalBtn.onclick = () => {
+        const val = parseInt(goalInput.value, 10);
+        if (val > 0) {
+          state[type].goal = val;
+          goalInput.value = "";
+          saveState();
+          updateCounterUI(type);
+        }
+      };
+      goalInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") setGoalBtn.click();
+      });
+    }
 
-    document.getElementById("resetTodayPushupBtn").onclick = () => {
-      const todayKey = getTodayKey();
-      if (!state.pushups.byDate[todayKey]) return;
-      if (confirm("Reset today's push-up count to 0?")) {
-        state.pushups.byDate[todayKey] = 0;
-        state.pushups.history = (state.pushups.history || []).filter(item => item.date !== todayKey);
-        saveState();
-        updatePushupUI();
-      }
-    };
+    wireCounterControls("pushups", "pushup", "Pushup");
+    wireCounterControls("situps", "situp", "Situp");
 
     function buildWorkouts() {
       const startDate = new Date(2026, 11, 28);
@@ -1120,22 +1214,25 @@
     };
 
     document.getElementById("resetBtn").onclick = () => {
-      if (confirm("Reset all checkmarks, logs, notes, and push-up history? This cannot be undone.")) {
+      if (confirm("Reset all checkmarks, logs, notes, push-ups, and sit-ups? This cannot be undone.")) {
         state = {
           checked: {},
           logs: {},
           notes: {},
           dayDone: {},
-          pushups: { byDate: {}, history: [], goal: state.pushups.goal || DEFAULT_GOAL }
+          pushups: { byDate: {}, history: [], goal: state.pushups.goal || DEFAULT_GOAL },
+          situps: { byDate: {}, history: [], goal: state.situps.goal || DEFAULT_GOAL }
         };
         saveState();
-        updatePushupUI();
+        updateCounterUI("pushups");
+        updateCounterUI("situps");
         updateStats();
         renderDays();
       }
     };
 
-    updatePushupUI();
+    updateCounterUI("pushups");
+    updateCounterUI("situps");
     renderTabs();
     updateStats();
     renderDays();
